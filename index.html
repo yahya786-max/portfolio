@@ -981,5 +981,20 @@ p, h1, h2, h3 {
 })();
 </script>
 
+    <!-- Supabase Connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://lwoxptjcxesxckleanap.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_AmfolEHXXuRlD8M37EkSPQ_W-w69xaA";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+console.log("Supabase connected!");
+</script>
 </body>
 </html>
