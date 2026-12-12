@@ -110,6 +110,171 @@
             background: #5267e9;
             color: white;
         }
+
+        
+/* ===== RESPONSIVE DESIGN & GAP FIXES ===== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    width: 100%;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+}
+
+body {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+img, video {
+    max-width: 100%;
+    height: auto;
+}
+
+section {
+    scroll-margin-top: 85px;
+}
+
+section.py-28 {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+}
+
+section .max-w-7xl,
+section .max-w-6xl,
+section .max-w-5xl {
+    width: 100%;
+}
+
+/* Prevent content from overflowing */
+section * {
+    min-width: 0;
+}
+
+p, h1, h2, h3 {
+    overflow-wrap: break-word;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+    section.py-28 {
+        padding-top: 4rem;
+        padding-bottom: 4rem;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(2.5rem, 6vw, 4rem);
+    }
+
+    .circle {
+        max-width: 100%;
+    }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+
+    section.py-28 {
+        padding-top: 3.5rem;
+        padding-bottom: 3.5rem;
+    }
+
+    #home {
+        min-height: auto;
+        padding-top: 110px;
+        padding-bottom: 45px;
+    }
+
+    #home > div {
+        gap: 2rem;
+    }
+
+    #home h1 {
+        font-size: clamp(2.3rem, 9vw, 3.5rem);
+        line-height: 1.15;
+    }
+
+    #home .min-h-\[400px\] {
+        min-height: 340px;
+    }
+
+    #home .circle {
+        width: min(85vw, 340px);
+        height: 340px;
+        padding: 1.5rem;
+    }
+
+    #about .grid,
+    #skills .grid,
+    #projects .grid,
+    #reviews .grid {
+        gap: 1.25rem;
+    }
+
+    #education .edu-card {
+        padding: 1.25rem;
+        gap: 1rem;
+    }
+
+    #contact > div {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    #contact .bg-\[\#f2f4ff\] {
+        padding: 2rem 1.25rem;
+        border-radius: 25px;
+    }
+
+    #contact h2 {
+        font-size: clamp(2rem, 8vw, 3rem);
+    }
+
+    #contact .max-w-md {
+        width: 100%;
+    }
+
+    #contact .flex-wrap {
+        gap: 0.75rem;
+    }
+
+    #contact .flex-wrap a {
+        text-align: center;
+    }
+
+    footer {
+        padding: 2rem 0;
+    }
+}
+
+/* Small mobile screens */
+@media (max-width: 380px) {
+
+    section.py-28 {
+        padding-top: 2.75rem;
+        padding-bottom: 2.75rem;
+    }
+
+    #home h1 {
+        font-size: 2.2rem;
+    }
+
+    #home .circle {
+        height: 300px;
+    }
+
+    #contact .flex-wrap a {
+        width: 100%;
+    }
+
+    .edu-card {
+        flex-direction: column;
+    }
+}
+
     </style>
 </head>
 
