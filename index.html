@@ -900,6 +900,109 @@ const supabaseClient = window.supabase.createClient(
 
 console.log("Supabase connected!");
 </script>
+    <!-- SUPABASE PUBLIC PROJECTS -->
+<script>
+(async function loadPublicProjects() {
+
+    const projectList = document.getElementById("project-list");
+
+    if (!projectList) return;
+
+    projectList.textContent = "Loading projects...";
+
+    const { data, error } = await supabaseClient
+        .from("projects")
+        .select("id, title, description, project_url, created_at")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Projects loading error:", error);
+        projectList.textContent =
+            "Couldn't load projects right now. Please try again later.";
+        return;
+    }
+
+    projectList.replaceChildren();
+
+    if (!data || data.length === 0) {
+        projectList.textContent = "Projects coming soon!";
+        return;
+    }
+
+    data.forEach(project => {
+
+        const card = document.createElement("div");
+        card.className =
+            "project-card bg-white rounded-3xl overflow-hidden border border-gray-100";
+
+        const preview = document.createElement("div");
+        preview.className =
+            "h-64 bg-[#e9edff] flex items-center justify-center p-8";
+
+        const previewBox = document.createElement("div");
+        previewBox.className =
+            "bg-white rounded-2xl shadow-xl p-8 w-full max-w-sm";
+
+        const previewTitle = document.createElement("h3");
+        previewTitle.className =
+            "font-bold text-2xl text-indigo-600 text-center";
+        previewTitle.textContent = project.title;
+
+        const previewText = document.createElement("p");
+        previewText.className =
+            "text-gray-400 text-sm text-center mt-4";
+        previewText.textContent = "WEB PROJECT";
+
+        previewBox.append(previewTitle, previewText);
+        preview.appendChild(previewBox);
+
+        const content = document.createElement("div");
+        content.className = "p-7";
+
+        const category = document.createElement("span");
+        category.className =
+            "text-indigo-500 text-xs font-bold";
+        category.textContent = "WEB DEVELOPMENT";
+
+        const title = document.createElement("h3");
+        title.className = "text-2xl font-bold mt-3";
+        title.textContent = project.title;
+
+        const description = document.createElement("p");
+        description.className = "text-gray-500 mt-3";
+        description.textContent = project.description || "";
+
+        content.append(category, title, description);
+
+        if (project.project_url) {
+            const link = document.createElement("a");
+
+            link.href = project.project_url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.className =
+                "primary-btn inline-block mt-6 px-6 py-3 rounded-full font-semibold";
+            link.textContent = "View Project ↗";
+
+            content.appendChild(link);
+        }
+
+        card.append(preview, content);
+        projectList.appendChild(card);
+
+        if (typeof gsap !== "undefined") {
+            gsap.from(card, {
+                y: 30,
+                opacity: 0,
+                duration: 0.6,
+                ease: "power2.out"
+            });
+        }
+
+    });
+
+})();
+</script>
 
 <!-- SUPABASE REVIEWS -->
 <script>
