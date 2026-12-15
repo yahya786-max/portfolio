@@ -715,16 +715,13 @@ p, h1, h2, h3 {
                 <div class="flex justify-between items-center gap-3 mb-6">
                     <div>
                         <h3 class="text-2xl font-bold">Visitor feedback</h3>
-                        <p class="text-gray-500 text-sm mt-1">Recent reviews on this device</p>
+                        <p class="text-gray-500 text-sm mt-1">Recent reviews from visitors</p>
                     </div>
                     <span id="review-count" class="bg-indigo-50 text-indigo-600 rounded-full px-4 py-2 text-sm font-bold">0 reviews</span>
                 </div>
                 <div id="review-list" class="space-y-4">
                     <p class="text-gray-400 text-sm">No reviews yet. Be the first to share feedback!</p>
                 </div>
-                <p class="text-xs text-gray-400 mt-7 leading-5">
-                    Demo note: reviews are currently saved in this browser only. To collect and display reviews from all visitors on a live website, connect a shared database or review service.
-                </p>
             </div>
         </div>
     </div>
@@ -887,101 +884,7 @@ p, h1, h2, h3 {
 </script>
 
 
-<!-- REVIEW FORM: browser-local demo storage -->
-<script>
-(() => {
-    try { localStorage.removeItem("yahyaPortfolioReviews"); } catch {}
-    const STORAGE_KEY = "yahyaPortfolioReviewsFresh";
-    const form = document.getElementById("review-form");
-    const list = document.getElementById("review-list");
-    const count = document.getElementById("review-count");
-    const message = document.getElementById("review-message");
-
-    function getReviews() {
-        try {
-            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-            return Array.isArray(saved) ? saved : [];
-        } catch {
-            return [];
-        }
-    }
-
-    function renderReviews() {
-        const reviews = getReviews();
-        count.textContent = `${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}`;
-        list.replaceChildren();
-
-        if (!reviews.length) {
-            const empty = document.createElement("p");
-            empty.className = "text-gray-400 text-sm";
-            empty.textContent = "No reviews yet. Be the first to share feedback!";
-            list.appendChild(empty);
-            return;
-        }
-
-        reviews.slice().reverse().forEach(review => {
-            const card = document.createElement("article");
-            card.className = "rounded-2xl bg-[#f8f9fc] p-5";
-
-            const heading = document.createElement("div");
-            heading.className = "flex flex-wrap justify-between gap-2 items-center";
-
-            const name = document.createElement("h4");
-            name.className = "font-bold text-gray-800";
-            name.textContent = review.name;
-
-            const stars = document.createElement("span");
-            stars.className = "text-amber-500 text-sm";
-            stars.textContent = "★".repeat(review.rating) + "☆".repeat(5 - review.rating);
-
-            const comment = document.createElement("p");
-            comment.className = "text-gray-600 text-sm leading-6 mt-3 whitespace-pre-wrap";
-            comment.textContent = review.comment;
-
-            heading.append(name, stars);
-            card.append(heading, comment);
-            list.appendChild(card);
-        });
-    }
-
-    form.addEventListener("submit", event => {
-        event.preventDefault();
-
-        const name = document.getElementById("review-name").value.trim();
-        const rating = Number(document.getElementById("review-rating").value);
-        const comment = document.getElementById("review-comment").value.trim();
-
-        if (!name || !comment || !Number.isInteger(rating) || rating < 1 || rating > 5) {
-            message.textContent = "Please complete all fields and choose a rating.";
-            message.className = "text-sm mt-4 text-center text-red-600";
-            return;
-        }
-
-        const reviews = getReviews();
-        reviews.push({
-            name: name.slice(0, 50),
-            rating,
-            comment: comment.slice(0, 500),
-            createdAt: new Date().toISOString()
-        });
-
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
-            form.reset();
-            message.textContent = "Thanks! Your review has been saved in this browser.";
-            message.className = "text-sm mt-4 text-center text-green-700";
-            renderReviews();
-        } catch {
-            message.textContent = "This browser could not save the review. Please check your storage settings.";
-            message.className = "text-sm mt-4 text-center text-red-600";
-        }
-    });
-
-    renderReviews();
-})();
-</script>
-
-    <!-- Supabase Connection -->
+<!-- Supabase Connection -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
@@ -995,6 +898,115 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("Supabase connected!");
+</script>
+
+<!-- SUPABASE REVIEWS -->
+<script>
+(() => {
+    const form = document.getElementById("review-form");
+    const list = document.getElementById("review-list");
+    const count = document.getElementById("review-count");
+    const message = document.getElementById("review-message");
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    function showMessage(text, isError = false) {
+        message.textContent = text;
+        message.className = isError
+            ? "text-sm mt-4 text-center text-red-600"
+            : "text-sm mt-4 text-center text-green-700";
+    }
+
+    function renderReviews(reviews) {
+        count.textContent = `${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}`;
+        list.replaceChildren();
+
+        if (!reviews.length) {
+            const empty = document.createElement("p");
+            empty.className = "text-gray-400 text-sm";
+            empty.textContent = "No reviews yet. Be the first to share feedback!";
+            list.appendChild(empty);
+            return;
+        }
+
+        reviews.forEach(review => {
+            const card = document.createElement("article");
+            card.className = "rounded-2xl bg-[#f8f9fc] p-5";
+
+            const heading = document.createElement("div");
+            heading.className = "flex flex-wrap justify-between gap-2 items-center";
+
+            const name = document.createElement("h4");
+            name.className = "font-bold text-gray-800";
+            name.textContent = review.name;
+
+            const stars = document.createElement("span");
+            stars.className = "text-amber-500 text-sm";
+            const rating = Number(review.rating);
+            stars.textContent = "★".repeat(rating) + "☆".repeat(5 - rating);
+
+            const comment = document.createElement("p");
+            comment.className = "text-gray-600 text-sm leading-6 mt-3 whitespace-pre-wrap";
+            comment.textContent = review.comment;
+
+            heading.append(name, stars);
+            card.append(heading, comment);
+            list.appendChild(card);
+        });
+    }
+
+    async function loadReviews() {
+        list.textContent = "Loading reviews...";
+        const { data, error } = await supabaseClient
+            .from("reviews")
+            .select("name, rating, comment, created_at")
+            .order("created_at", { ascending: false })
+            .limit(50);
+
+        if (error) {
+            list.textContent = "Couldn't load reviews right now. Please try again later.";
+            console.error("Load reviews error:", error);
+            return;
+        }
+
+        renderReviews(data || []);
+    }
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const name = document.getElementById("review-name").value.trim();
+        const rating = Number(document.getElementById("review-rating").value);
+        const comment = document.getElementById("review-comment").value.trim();
+
+        if (!name || !comment || name.length > 50 || comment.length > 500 ||
+            !Number.isInteger(rating) || rating < 1 || rating > 5) {
+            showMessage("Please complete all fields. Name: up to 50 characters; comment: up to 500 characters.", true);
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting...";
+
+        const { error } = await supabaseClient
+            .from("reviews")
+            .insert([{ name, rating, comment }]);
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Review ↗";
+
+        if (error) {
+            console.error("Submit review error:", error);
+            showMessage("Your review couldn't be submitted. Please try again.", true);
+            return;
+        }
+
+        form.reset();
+        showMessage("Thank you! Your review has been submitted.");
+        await loadReviews();
+    });
+
+    loadReviews();
+})();
 </script>
 </body>
 </html>
